@@ -1,11 +1,32 @@
-# Hőmérséklet-gyűjtő webservice (váz) – Node.js
+# Hőmérséklet-gyűjtő webservice – Node.js + Neon (PostgreSQL)
 
-## Helyi futtatás (Node.js 18+ kell)
+## Tárolás
+- Ha a `DATABASE_URL` be van állítva → PostgreSQL (Neon).
+- Ha nincs → helyi fájl (`./data/readings.jsonl`), csak fejlesztéshez.
+
+A szolgáltatás a Neonon létrehozott `Temperature_data` táblát használja
+(oszlopok: `id`, `timestamp`, `"sensor-id"`, `temperature`). Induláskor ellenőrzi, hogy a tábla és
+az oszlopok léteznek-e. Más táblanévhez állítsd be a `TABLE_NAME` változót (kis-nagybetű érzékeny).
+
+**Ajánlott:** futtasd le a `neon-javitas.sql` fájlt a Neon SQL Editorban:
+- az `id` automatikus sorszámot kap,
+- a `timestamp` dátum helyett pontos időpontot tárol.
+
+Az API válaszaiban a mezők neve változatlan: `id`, `sensor_id`, `temperature`, `received_at`.
+
+## Neon connection string
+Neon Console → a projekted → **Connect** → másold ki a connection stringet
+(`postgresql://...neon.tech/neondb?sslmode=require`).
+
+## Helyi futtatás (Node.js 20+)
 ```bash
 npm install
-npm start          # vagy: npm run dev (automatikus újraindítás)
+# Windows PowerShell:  $env:DATABASE_URL="postgresql://..."
+# macOS/Linux:         export DATABASE_URL="postgresql://..."
+npm start
 ```
-A szolgáltatás a http://localhost:3000 címen fut.
+Vagy a `.env.example` alapján készíts `.env` fájlt, és indítsd így: `node --env-file=.env server.js`
+Ellenőrzés: http://localhost:3000/health → `{"status":"ok","storage":"postgres"}`
 
 ## Mérés beküldése
 ```bash
@@ -14,23 +35,18 @@ curl -X POST http://localhost:3000/readings \
   -H "X-API-Key: <kulcs, ha be van állítva>" \
   -d '{"sensor_id": "nappali-1", "temperature": 21.7}'
 ```
-Windows PowerShellből:
+PowerShell:
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://localhost:3000/readings `
   -ContentType "application/json" -Body '{"sensor_id":"nappali-1","temperature":21.7}'
 ```
 
 ## Lekérdezés
-- `GET /readings` – összes (legfrissebb elöl), `?sensor_id=nappali-1&limit=50`
+- `GET /readings` – legfrissebb elöl, `?sensor_id=nappali-1&limit=50`
 - `GET /readings/latest` – érzékelőnként a legutóbbi érték
-- `GET /health` – állapotellenőrzés
+- `GET /health` – állapot és az adatbázis elérhetősége
 
-## Telepítés Renderre
-1. Töltsd fel a mappát egy GitHub/GitLab repóba (a `node_modules` mappát ne).
-2. Render Dashboard → **New → Blueprint**, válaszd ki a repót (a `render.yaml` alapján létrejön).
-   Alternatíva: **New → Web Service**, Build: `npm install`, Start: `npm start`.
-3. Opcionálisan add meg az `API_KEY` környezeti változót.
-
-## Megjegyzés
-Az adatok most memóriában vannak: újraindításkor / ingyenes csomagnál elalváskor elvesznek.
-Következő lépés: Render PostgreSQL bekötése.
+## Telepítés Renderre (ingyenes csomag)
+1. Töltsd fel a mappát egy GitHub repóba (`node_modules`, `data`, `.env` nélkül).
+2. Render Dashboard → **New → Blueprint**, válaszd ki a repót.
+3. A létrehozáskor add meg a `DATABASE_URL` értékét (Neon connection string), opcionálisan az `API_KEY`-t.

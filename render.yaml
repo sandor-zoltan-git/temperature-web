@@ -9,5 +9,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "20"
+      - key: DATABASE_URL
+        sync: false   # a Neon connection string – a Render felületén add meg
+      - key: TABLE_NAME
+        value: Temperature_data
       - key: API_KEY
-        sync: false   # a Render felületén add meg (opcionális)
+        sync: false   # opcionális
