@@ -1,13 +1,13 @@
 services:
   - type: web
     name: homerseklet-service
-    runtime: python
+    runtime: node
     plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    buildCommand: npm install
+    startCommand: npm start
     healthCheckPath: /health
     envVars:
-      - key: PYTHON_VERSION
-        value: "3.12.4"
+      - key: NODE_VERSION
+        value: "20"
       - key: API_KEY
         sync: false   # a Render felületén add meg (opcionális)
