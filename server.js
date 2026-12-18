@@ -27,8 +27,16 @@ const store = DATABASE_URL
 
 const app = express();
 app.use(express.json());
-// Webes felület: a public/index.html a gyökércímen (/) érhető el
-app.use(express.static(path.join(__dirname, "public")));
+// Webes felület a gyökércímen (/): a public/index.html-t keresi, de ha az
+// index.html a repó gyökerébe került, azt is megtalálja.
+const fs = require("fs");
+const PAGE = [path.join(__dirname, "public", "index.html"), path.join(__dirname, "index.html")]
+  .find((p) => fs.existsSync(p));
+console.log(PAGE ? `Webes felület: ${PAGE}` : "FIGYELEM: index.html nem található (public/index.html)");
+app.get(["/", "/index.html"], (req, res) => {
+  if (PAGE) return res.sendFile(PAGE);
+  res.status(404).type("text").send("A webes felület fájlja (public/index.html) hiányzik a telepítésből.");
+});
 
 // Aszinkron útvonalak hibáinak továbbítása a hibakezelőhöz
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
