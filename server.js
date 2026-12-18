@@ -16,8 +16,8 @@ const path = require("path");
 const express = require("express");
 
 const PORT = process.env.PORT || 3000;
-const API_KEY = process.env.API_KEY || "";
-const DATABASE_URL = process.env.DATABASE_URL || "";
+const API_KEY = (process.env.API_KEY || "").trim();
+const DATABASE_URL = (process.env.DATABASE_URL || "").trim();
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
 
 const store = DATABASE_URL

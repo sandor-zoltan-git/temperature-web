@@ -13,7 +13,7 @@
  */
 const { Pool } = require("pg");
 
-const TABLE_NAME = process.env.TABLE_NAME || "Temperature_data";
+const TABLE_NAME = (process.env.TABLE_NAME || "").trim() || "Temperature_data";
 const COL = { id: "id", ts: "timestamp", sensor: "sensor-id", temp: "temperature" };
 
 // Idézőjeles azonosító (a nagybetű és a kötőjel miatt kötelező)
