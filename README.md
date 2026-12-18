@@ -41,6 +41,13 @@ Invoke-RestMethod -Method Post -Uri http://localhost:3000/readings `
   -ContentType "application/json" -Body '{"sensor_id":"nappali-1","temperature":21.7}'
 ```
 
+## Webes felület
+A szolgáltatás gyökércímén (pl. `https://<cimed>.onrender.com/`) egy oldal mutatja:
+- helyenként a legutóbbi értéket és hogy mikor érkezett (1 óránál régebbi: narancs),
+- grafikont (hely és időszak választható, egérrel a pontok adatai láthatók),
+- az utolsó 50 mérést táblázatban.
+Az oldal percenként magától frissül. A fájl: `public/index.html`.
+
 ## Lekérdezés
 - `GET /readings` – legfrissebb elöl, `?sensor_id=nappali-1&limit=50`
 - `GET /readings/latest` – érzékelőnként a legutóbbi érték

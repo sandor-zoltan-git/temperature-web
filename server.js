@@ -2,6 +2,7 @@
  * Hőmérséklet-gyűjtő webservice – Node.js + Express, Render-re telepíthető.
  *
  * Végpontok:
+ *   GET  /                  -> webes felület (grafikon, legutóbbi értékek)
  *   GET  /health            -> állapotellenőrzés (adatbázis-kapcsolattal együtt)
  *   POST /readings          -> mérés beküldése {"sensor_id": "...", "temperature": 21.5}
  *   GET  /readings          -> mérések listázása (opcionális ?sensor_id=...&limit=...)
@@ -26,6 +27,8 @@ const store = DATABASE_URL
 
 const app = express();
 app.use(express.json());
+// Webes felület: a public/index.html a gyökércímen (/) érhető el
+app.use(express.static(path.join(__dirname, "public")));
 
 // Aszinkron útvonalak hibáinak továbbítása a hibakezelőhöz
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
